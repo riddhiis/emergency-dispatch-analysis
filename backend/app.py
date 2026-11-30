@@ -1,4 +1,5 @@
 import io
+import os
 import sqlite3
 import hashlib
 import secrets
@@ -9,7 +10,7 @@ from flask import Flask, jsonify, request, send_file
 from flask_cors import CORS
 
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR / "emergency.db"
+DB_PATH = Path("/tmp/emergency.db") if os.environ.get("VERCEL") else BASE_DIR / "emergency.db"
 DEFAULT_CSV = BASE_DIR / "data" / "emergency_calls.csv"
 
 app = Flask(__name__) 

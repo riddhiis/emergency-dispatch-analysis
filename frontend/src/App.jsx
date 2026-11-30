@@ -370,7 +370,15 @@ function AuthScreen({ onAuth }) {
     setBusy(true); setError('')
     try {
       const response = await fetch(`${API}/auth/${mode}`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,password})})
-      const data = await response.json()
+      const text = await response.text()
+      let data = {}
+      try {
+        data = text ? JSON.parse(text) : {}
+      } catch {
+        throw new Error(text.trim().startsWith('<')
+          ? 'The API is unavailable. Check the deployment API route and try again.'
+          : 'The server returned an invalid response.')
+      }
       if (!response.ok) throw new Error(data.error || 'Authentication failed')
       localStorage.setItem('dispatch_admin',JSON.stringify(data.admin))
       localStorage.setItem('dispatch_token',data.token)
